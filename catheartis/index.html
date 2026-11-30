@@ -210,6 +210,19 @@ body{font-family:var(--font-title);-webkit-font-smoothing:antialiased;overflow-x
 @keyframes lmwipe{from{--rev:0}to{--rev:1}}
 @keyframes lmbreathe{0%,100%{opacity:.33}50%{opacity:.62}}
 @keyframes lmsheen{0%{background-position:120% 0}22%,100%{background-position:-20% 0}}
+/* end card: Lore Machine links (logo to the web; glowing white web + App Store icons) */
+.lmlink{display:block;border-radius:6px;outline-offset:6px;-webkit-tap-highlight-color:transparent}
+.lmlink .lm{display:block}
+.lmlink:hover .lmglow,.lmlink:focus-visible .lmglow{opacity:.75;animation:none}
+.getlm{display:flex;justify-content:center;gap:min(5cqw,22px);margin-top:-.85em;opacity:0;transform:translateY(6px)}
+.getlm.go{animation:rise 1s 1.2s ease forwards}
+.getlm a{display:block;padding:10px;border-radius:12px;color:#fff;line-height:0;outline-offset:0;-webkit-tap-highlight-color:transparent}
+.getlm svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px rgba(255,255,255,.85)) drop-shadow(0 0 7px rgba(255,255,255,.35));animation:lmglint 4.2s ease-in-out infinite;transition:transform .25s ease,filter .25s ease}
+.getlm img{display:block;width:auto;height:21px;filter:drop-shadow(0 0 2px rgba(255,255,255,.85)) drop-shadow(0 0 7px rgba(255,255,255,.35));animation:lmglint 4.2s ease-in-out infinite;transition:transform .25s ease,filter .25s ease}
+.getlm a:hover img,.getlm a:focus-visible img{transform:scale(1.1);filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px rgba(255,255,255,.7));animation:none}
+.getlm a:hover svg,.getlm a:focus-visible svg{transform:scale(1.1);filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px rgba(255,255,255,.7));animation:none}
+@keyframes lmglint{0%,100%{opacity:.7}50%{opacity:.95}}
+@media (prefers-reduced-motion:reduce){.getlm{opacity:1!important;transform:none!important;animation:none!important}.getlm svg,.getlm img{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.wof,.lockup .built{opacity:1!important;animation:none!important}.lm{--rev:1;animation:none!important}.lm .lmglow{animation:none!important}.lm .sheen{display:none}}
 </style>
 </head>
@@ -229,7 +242,6 @@ body{font-family:var(--font-title);-webkit-font-smoothing:antialiased;overflow-x
         <div class="slash" aria-hidden="true"></div>
         <img class="wof" src="assets/wof-logo.png" alt="Well of Fables presents" width="1100" height="402">
         <h1 style="margin:0"><img class="logo" src="assets/logo-glow.png" alt="Tales of Catheartis"></h1>
-        <div class="built"><span class="bw">Built with</span><span class="lm" role="img" aria-label="Lore Machine"><img class="lmglow" src="assets/lm-glow.png" alt="" aria-hidden="true"><img class="lmlogo" src="assets/lm-logo.png" alt="" aria-hidden="true" width="2000" height="454"><i class="sheen" aria-hidden="true"></i></span></div>
         <p class="sndline"><span class="tw">Tap</span> <button class="sb mini" type="button" data-snd="music" aria-pressed="false" aria-label="Turn on music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="x" d="M4 4l16 16"/></svg></button> for music and <button class="sb mini" type="button" data-snd="sfx" aria-pressed="false" aria-label="Turn on sound effects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.0 2.5 L13.8 7.8 L18.7 5.3 L16.2 10.2 L21.5 12.0 L16.2 13.8 L18.7 18.7 L13.8 16.2 L12.0 21.5 L10.2 16.2 L5.3 18.7 L7.8 13.8 L2.5 12.0 L7.8 10.2 L5.3 5.3 L10.2 7.8Z"/><path class="x" d="M4 4l16 16"/></svg></button> for SFX</p>
       </div>
       <p class="cue">Scroll <span aria-hidden="true">↓</span></p>
@@ -597,7 +609,11 @@ body{font-family:var(--font-title);-webkit-font-smoothing:antialiased;overflow-x
     <div class="end-lockup">
       <img class="wof" src="assets/wof-logo.png" alt="Well of Fables" width="1100" height="402" loading="lazy">
       <img class="logo" src="assets/logo-glow.png" alt="Tales of Catheartis" loading="lazy">
-      <div class="built"><span class="bw">Built with</span><span class="lm" role="img" aria-label="Lore Machine"><img class="lmglow" src="assets/lm-glow.png" alt="" aria-hidden="true"><img class="lmlogo" src="assets/lm-logo.png" alt="" aria-hidden="true" width="2000" height="454"><i class="sheen" aria-hidden="true"></i></span></div>
+      <div class="built"><span class="bw">Built with</span><a class="lmlink" href="https://www.loremachine.world/" target="_blank" rel="noopener" aria-label="Lore Machine"><span class="lm" aria-hidden="true"><img class="lmglow" src="assets/lm-glow.png" alt=""><img class="lmlogo" src="assets/lm-logo.png" alt="" width="2000" height="454"><i class="sheen"></i></span></a></div>
+      <nav class="getlm" aria-label="Get Lore Machine">
+        <a href="https://www.loremachine.world/" target="_blank" rel="noopener" aria-label="Lore Machine on the web"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19M4 7h16M4 17h16"/></svg></a>
+        <a href="https://apps.apple.com/us/app/lore-machine/id6753604651" target="_blank" rel="noopener" aria-label="Lore Machine on the App Store, for iPhone, iPad and Mac"><img src="assets/apple.png" alt="" width="108" height="128"></a>
+      </nav>
       <p class="tbc">To be continued</p>
     </div>
   </section>
@@ -2077,9 +2093,10 @@ window.SND = (() => {
 
 
   /* the end card's Lore Machine logo brushes on when it comes into view */
-  (() => { const lm = document.querySelector('.end-lockup .lm'); if (!lm) return;
-    try { const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { lm.classList.add('go'); io.disconnect(); } }, { threshold: 0.6 }); io.observe(lm); }
-    catch (e) { lm.classList.add('go'); } })();
+  (() => { const lm = document.querySelector('.end-lockup .lm'); if (!lm) return; const gl = document.querySelector('.end-lockup .getlm');
+    const on = () => { lm.classList.add('go'); if (gl) gl.classList.add('go'); };
+    try { const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { on(); io.disconnect(); } }, { threshold: 0.6 }); io.observe(lm); }
+    catch (e) { on(); } })();
 
   function frame(now) {
     const dt = Math.min(64, now - lastT); lastT = now;

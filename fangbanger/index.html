@@ -504,7 +504,8 @@ const SA={ // per panel. m: music mix; lp: how muffled the club is (Hz); bed: am
  p3e:{m:{club:.85},lp:4000,bed:{crowd:.55},hit:[['p',.3,'fire']]},
  p3f:{m:{club:.7,dream:.2},lp:2000,bed:{crowd:.4},hit:[['p',.27,'chimes']]},
  p3g:{m:{club:.35,dream:.7},lp:800,bed:{crowd:.2},hit:[['p',.27,'energy']]},
- p4a:{m:{dream:1}},p4b:{m:{dream:1}},p4c:{m:{dream:1}},p4d:{m:{dream:1}},p4e:{m:{dream:1}},p4f:{m:{dream:1}},
+ p4a:{m:{dream:1},hit:[['p',.52,'closer']]}, // the voice: "Come closer, child." as its bubble pops
+ p4b:{m:{dream:1}},p4c:{m:{dream:1}},p4d:{m:{dream:1}},p4e:{m:{dream:1}},p4f:{m:{dream:1}},
  p5a:{m:{dream:1}},p5b:{m:{dream:1}},
  p5c:{m:{dream:1},hit:[['p',.62,'laugh']]},
  p6a:{m:{club:.75,dream:.25},lp:700,bed:{crowd:.4},hit:[['p',.2,'fall']]},
@@ -520,9 +521,9 @@ const SND=(()=>{
  const VOL={music:LV('music',1),sfx:LV('sfx',1)};
  // music: the Fangbanger Freehand score, looped. It plays as mixed, except in the dream (pages 4-5), where it sinks into her head (softer, darker) and comes back when she falls back to reality.
  const MUS={score:'audio/score.mp3'},MUSIC_LEVEL=.52;
- const FILES={bell:'bell.mp4',chimes:'chimes.mp4',energy:'energy.mp4',drumhit:'drumhit.mp4',blips:'blips.wav'};
- const LVL={bell:1,chimes:.7,energy:.8,drumhit:.85,blips:.75,crowd:.6,morning:.7,night:.5,lighter:.8,stamp:.9,wings:.75,fire:.75,laugh1:.7,laugh2:.55,flesh:.6};
- const HITS=['bell','chimes','energy','drumhit','lighter','stamp','wings','fire','laugh1','laugh2','flesh'],BEDS=['night','crowd','blips','morning'];
+ const FILES={closer:'closer.mp3',bell:'bell.mp4',chimes:'chimes.mp4',energy:'energy.mp4',drumhit:'drumhit.mp4',blips:'blips.wav'};
+ const LVL={closer:.95,bell:1,chimes:.7,energy:.8,drumhit:.85,blips:.75,crowd:.6,morning:.7,night:.5,lighter:.8,stamp:.9,wings:.75,fire:.75,laugh1:.7,laugh2:.55,flesh:.6};
+ const HITS=['closer','bell','chimes','energy','drumhit','lighter','stamp','wings','fire','laugh1','laugh2','flesh'],BEDS=['night','crowd','blips','morning'];
  let mBus,sBus,crowdLP,clubLP,noise,M={},beds={},buf={},loading={},cool={},tg={club:0,dream:0,lp:300,dz:0},endF=false;
  function load(n){if(!S.ctx||buf[n]||loading[n]||!FILES[n])return;loading[n]=1;
   fetch('audio/'+FILES[n]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((res,rej)=>S.ctx.decodeAudioData(a,res,rej)))

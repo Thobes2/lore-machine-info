@@ -173,6 +173,21 @@ img{user-select:none;-webkit-user-drag:none}
 #tilttip.on{opacity:1;transform:translate(-50%,0)}
 /* panels that bleed past the screen edge are cut at the edge, so phones never get a sideways scroll */
 #s{overflow-x:clip}
+.sg{position:absolute;inset:0;z-index:3;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.sg-guide{fill:none;stroke:rgba(255,64,184,.8);stroke-width:2.4px;stroke-dasharray:2 9;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:sgg 2.4s ease-in-out infinite}
+@keyframes sgg{0%,100%{opacity:.35}50%{opacity:.9}}
+.sg-ink{fill:none;stroke:#ff4fc3;stroke-width:3.8px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.sg-ring{fill:rgba(255,95,200,0);stroke:rgba(255,226,248,0);stroke-width:2px;vector-effect:non-scaling-stroke;transition:fill .35s,stroke .35s}
+.sg-ring.on{fill:rgba(255,64,184,.6);stroke:#fff0fb;filter:url(#sgGlow)}
+.sg-spark{fill:#ff4fc3;stroke:#fff;stroke-width:1.5px;vector-effect:non-scaling-stroke;filter:url(#sgGlow);opacity:.85}
+.sg.live .sg-spark,.sg.done .sg-spark,.sg.done .sg-guide{display:none}
+.sg-flash{position:absolute;inset:-25%;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle at 50% 28%,rgba(255,244,252,.95),rgba(255,95,200,.6) 28%,rgba(150,60,230,.25) 50%,transparent 68%)}
+.sg.done .sg-flash{animation:sgf 1.6s ease-out}
+@keyframes sgf{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.sg.done .sg-ink{animation:sgi 3s ease-in-out infinite}
+@keyframes sgi{0%,100%{stroke:#ff4fc3}50%{stroke:#ffa6e6}}
+@media (prefers-reduced-motion:reduce){.sg-guide,.sg.done .sg-ink{animation:none}.sg.done .sg-flash{animation:none}.sg-spark{display:none}}
 </style>
 </head>
 <body>
@@ -717,7 +732,9 @@ const SND=(()=>{
  function mStop(){if(!MU.on)return;MU.at=Math.max(0,S.ctx.currentTime-MU.base)%MAN.T;MU.on=false;clearInterval(MU.tm);
   for(const k in MU.tr){const tr=MU.tr[k];for(const x in tr.src){try{tr.src[x].stop()}catch(e){}}tr.src={}}}
  window.__vol={get:k=>VOL[k],set:setVol};
- return {S,setMusic,setSfx,hit,frame,get music(){return S.music},get sfx(){return S.sfx},tg,MU,beds,buf}
+ function egg(){if(!S.sfx||!S.ctx)return;S.log.push('egg');const t=S.ctx.currentTime+.03;play('chimes',t,.55);
+  const v=()=>play('closer',S.ctx.currentTime+.05,1.05);if(buf.closer)setTimeout(v,350);else{load('closer');let k=0;const w=setInterval(()=>{if(buf.closer){clearInterval(w);v()}else if(++k>30)clearInterval(w)},100)}}
+ return {S,setMusic,setSfx,hit,egg,frame,get music(){return S.music},get sfx(){return S.sfx},tg,MU,beds,buf}
 })();
 window.__snd=SND;
 {const sbs=[...document.querySelectorAll('[data-snd]')];let first=true,musicPref=true,sfxPref=true,unlockT=-1e9;
@@ -765,8 +782,8 @@ window.__snd=SND;
  const portrait=()=>{const a=(screen.orientation&&screen.orientation.angle!=null)?screen.orientation.angle:(window.orientation||0);return Math.abs(a)%180===0};
  function onOri(e){if(e.beta==null)return;T.got=true;const b=e.beta;if(T.b==null){T.b=b;T.b0=b}else T.b+=(b-T.b)*.25}
  function step(t){if(!T.on)return;T.raf=requestAnimationFrame(step);const dt=T.last?Math.min(.05,(t-T.last)/1000):0;T.last=t;
-  let target=0;if(T.b!=null&&!T.touch&&!document.hidden&&portrait()){const d=T.b0-T.b,ad=Math.abs(d),DZ=5,RG=22;
-   if(ad>DZ){const x=Math.min(1,(ad-DZ)/RG);target=Math.sign(d)*(.08+.92*x**1.6)*VH*.85}}
+  let target=0;if(T.b!=null&&!T.touch&&!document.hidden&&portrait()){const d=T.b0-T.b,ad=Math.abs(d),DZ=2.5,RG=12;
+   if(ad>DZ){const x=Math.min(1,(ad-DZ)/RG);target=Math.sign(d)*(.15+.85*x**1.3)*VH}}
   T.v+=(target-T.v)*(1-Math.exp(-dt*6));if(target===0&&Math.abs(T.v)<1)T.v=0;
   T.acc+=T.v*dt;const s=Math.trunc(T.acc);if(s){scrollBy(0,s);T.acc-=s}}
  function start(){T.on=true;T.b=T.b0=null;T.v=T.acc=0;T.last=0;T.got=false;addEventListener('deviceorientation',onOri);cancelAnimationFrame(T.raf);T.raf=requestAnimationFrame(step);sync();
@@ -783,6 +800,51 @@ window.__snd=SND;
  const up=()=>{T.touch=false;if(T.on&&T.b!=null){T.b0=T.b;T.v=0}};
  addEventListener('touchend',up,{passive:true,capture:true});addEventListener('touchcancel',up,{passive:true,capture:true});
  sync();window.__tilt=T}
+
+/* ---------- Easter egg: trace the sigil. On the panel where her hand burns, the glowing rings of the sigil around Bailey's head
+   can be joined with a finger (or the mouse). A faint spark runs the route as a hint; light follows the finger, the rings catch,
+   and when the whole sigil is lit it flares and Sophie speaks. ---------- */
+{const host=secs.find(e=>e._b.f==='p3f');
+ if(host&&host._fr){
+  const W=383,H=613,RINGS=[[22,98],[42,26],[258,24],[332,50],[350,142],[350,306]];
+  // a smooth route through the rings, in order
+  const P=RINGS;let d=`M${P[0][0]},${P[0][1]}`;
+  for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+   d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]},${p2[1]}`}
+  const wrap=document.createElement('div');wrap.className='sg';
+  wrap.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="sgGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`+
+   `<path id="sgPath" class="sg-guide" d="${d}"/><path class="sg-ink" d="${d}" filter="url(#sgGlow)"/>`+
+   RINGS.map(([x,y])=>`<circle class="sg-ring" cx="${x}" cy="${y}" r="15"/>`).join('')+
+   `<circle class="sg-spark" r="6"><animateMotion dur="3.6s" repeatCount="indefinite" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".45 0 .55 1"><mpath href="#sgPath"/></animateMotion></circle></svg><i class="sg-flash"></i>`;
+  host._fr.appendChild(wrap);
+  const svg=wrap.firstChild,path=svg.querySelector('#sgPath'),ink=svg.querySelector('.sg-ink'),rings=[...svg.querySelectorAll('.sg-ring')];
+  const L=path.getTotalLength(),N=240,S=[];for(let i=0;i<N;i++){const q=path.getPointAtLength(L*i/(N-1));S.push([q.x,q.y])}
+  const RS=RINGS.map(([x,y])=>{let b=0,bd=1e9;S.forEach((q,i)=>{const e=(q[0]-x)**2+(q[1]-y)**2;if(e<bd){bd=e;b=i}});return b/(N-1)});
+  let lo=-1,hi=-1,tracing=false,done=false;
+  ink.style.strokeDasharray=`0 ${L}`;
+  const near=(cx,cy)=>{const r=svg.getBoundingClientRect(),sx=r.width/W,sy=r.height/H;let b=0,bd=1e9;
+   for(let i=0;i<N;i++){const dx=S[i][0]*sx+r.left-cx,dy=S[i][1]*sy+r.top-cy,e=dx*dx+dy*dy;if(e<bd){bd=e;b=i}}return{s:b/(N-1),d:Math.sqrt(bd)}};
+  const TOL=24,REACH=.09;
+  function paint(){ink.style.strokeDasharray=`${((hi-lo)*L).toFixed(1)} ${L.toFixed(1)}`;ink.style.strokeDashoffset=(-lo*L).toFixed(1);
+   RS.forEach((s,i)=>rings[i].classList.toggle('on',s>=lo-.012&&s<=hi+.012))}
+  function finish(){done=true;tracing=false;lo=0;hi=1;paint();wrap.classList.add('done');
+   if(SND.sfx){SND.egg()}}
+  function go(cx,cy,first){if(done)return false;const n=near(cx,cy);if(n.d>TOL)return false;
+   if(first&&lo<0){lo=hi=n.s}
+   else if(lo>=0&&n.s>=lo-REACH&&n.s<=hi+REACH){lo=Math.min(lo,n.s);hi=Math.max(hi,n.s)}
+   else if(first){lo=hi=n.s} // a fresh start somewhere else on the route
+   else return true;
+   wrap.classList.add('live');paint();if(hi-lo>=.97)finish();return true}
+  // touch: only a touch that lands on the sigil traces (and holds the page still); anywhere else scrolls as usual
+  wrap.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1&&go(t.clientX,t.clientY,true)){tracing=true;e.preventDefault()}},{passive:false});
+  wrap.addEventListener('touchmove',e=>{if(!tracing)return;e.preventDefault();const t=e.touches[0];go(t.clientX,t.clientY,false)},{passive:false});
+  const end=()=>{tracing=false};wrap.addEventListener('touchend',end);wrap.addEventListener('touchcancel',end);
+  wrap.addEventListener('mousedown',e=>{if(e.button===0&&go(e.clientX,e.clientY,true)){tracing=true;e.preventDefault()}});
+  addEventListener('mousemove',e=>{if(tracing&&e.buttons&1)go(e.clientX,e.clientY,false);else if(tracing)tracing=false});
+  addEventListener('mouseup',end);
+  wrap.addEventListener('mousemove',e=>{if(!tracing&&!done)wrap.style.cursor=near(e.clientX,e.clientY).d<=TOL?'crosshair':''});
+  window.__sigil={get lo(){return lo},get hi(){return hi},get done(){return done},S,RS,W,H};
+ }}
 
 const q=()=>{if(!queued){queued=true;requestAnimationFrame(()=>upd(false))}};
 addEventListener('scroll',q,{passive:true});

@@ -632,7 +632,7 @@ const SND=(()=>{
  const MAN={L:12,T:134.2,n:12,pre:[0,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25],dur:[12,12,12,12,12,12,12,12,12,12,12,2.2]},MUSIC_LEVEL=.52,VOX_AT=.62;
  const MU={on:false,base:0,at:0,vox:false,near:false,tm:0,tr:{i:{f:'audio/m/i',buf:{},ld:{},src:{}},v:{f:'audio/m/v',buf:{},ld:{},src:{}}}};
  const FILES={closer:'closer.mp3',bell:'bell.mp4',chimes:'chimes.mp4',energy:'energy.mp4',drumhit:'drumhit.mp4',blips:'blips.wav'};
- const LVL={closer:.95,bell:1,chimes:.7,energy:.8,drumhit:.85,blips:.75,crowd:.6,morning:.7,night:.5,lighter:.8,stamp:.9,wings:.75,fire:.75,laugh1:.7,laugh2:.55,flesh:.6};
+ const LVL={letgo:1,closer:.95,bell:1,chimes:.7,energy:.8,drumhit:.85,blips:.75,crowd:.6,morning:.7,night:.5,lighter:.8,stamp:.9,wings:.75,fire:.75,laugh1:.7,laugh2:.55,flesh:.6};
  const HITS=['closer','bell','chimes','energy','drumhit','lighter','stamp','wings','fire','laugh1','laugh2','flesh'],BEDS=['night','crowd','blips','morning'];
  let mBus,sBus,crowdLP,clubLP,noise,beds={},buf={},loading={},cool={},tg={club:0,dream:0,lp:300,dz:0},endF=false;
  function load(n){if(!S.ctx||buf[n]||loading[n]||!FILES[n])return;loading[n]=1;
@@ -740,7 +740,7 @@ const SND=(()=>{
   for(const k in MU.tr){const tr=MU.tr[k];for(const x in tr.src){try{tr.src[x].stop()}catch(e){}}tr.src={}}}
  window.__vol={get:k=>VOL[k],set:setVol};
  function egg(){if(!S.sfx||!S.ctx)return;S.log.push('egg');const t=S.ctx.currentTime+.03;play('chimes',t,.55);
-  const v=()=>play('closer',S.ctx.currentTime+.05,1.05);if(buf.closer)setTimeout(v,350);else{load('closer');let k=0;const w=setInterval(()=>{if(buf.closer){clearInterval(w);v()}else if(++k>30)clearInterval(w)},100)}}
+  if(!FILES.letgo)return;const v=()=>play('letgo',S.ctx.currentTime+.05,1.05);if(buf.letgo)setTimeout(v,350);else{load('letgo');let k=0;const w=setInterval(()=>{if(buf.letgo){clearInterval(w);v()}else if(++k>30)clearInterval(w)},100)}}
  return {S,setMusic,setSfx,hit,egg,frame,get music(){return S.music},get sfx(){return S.sfx},tg,MU,beds,buf}
 })();
 window.__snd=SND;

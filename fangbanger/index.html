@@ -631,8 +631,8 @@ const SND=(()=>{
  // so on the last caption the lyrics can cross-fade in without the music moving a beat. They stay while the reader is on the last page.
  const MAN={L:12,T:134.2,n:12,pre:[0,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25],dur:[12,12,12,12,12,12,12,12,12,12,12,2.2]},MUSIC_LEVEL=.52,VOX_AT=.62;
  const MU={on:false,base:0,at:0,vox:false,near:false,tm:0,tr:{i:{f:'audio/m/i',buf:{},ld:{},src:{}},v:{f:'audio/m/v',buf:{},ld:{},src:{}}}};
- const FILES={closer:'closer.mp3',bell:'bell.mp4',chimes:'chimes.mp4',energy:'energy.mp4',drumhit:'drumhit.mp4',blips:'blips.wav'};
- const LVL={letgo:1,closer:.95,bell:1,chimes:.7,energy:.8,drumhit:.85,blips:.75,crowd:.6,morning:.7,night:.5,lighter:.8,stamp:.9,wings:.75,fire:.75,laugh1:.7,laugh2:.55,flesh:.6};
+ const FILES={letgo:'letgo.mp3',closer:'closer.mp3',bell:'bell.mp4',chimes:'chimes.mp4',energy:'energy.mp4',drumhit:'drumhit.mp4',blips:'blips.wav'};
+ const LVL={letgo:.8,closer:.95,bell:1,chimes:.7,energy:.8,drumhit:.85,blips:.75,crowd:.6,morning:.7,night:.5,lighter:.8,stamp:.9,wings:.75,fire:.75,laugh1:.7,laugh2:.55,flesh:.6};
  const HITS=['closer','bell','chimes','energy','drumhit','lighter','stamp','wings','fire','laugh1','laugh2','flesh'],BEDS=['night','crowd','blips','morning'];
  let mBus,sBus,crowdLP,clubLP,noise,beds={},buf={},loading={},cool={},tg={club:0,dream:0,lp:300,dz:0},endF=false;
  function load(n){if(!S.ctx||buf[n]||loading[n]||!FILES[n])return;loading[n]=1;

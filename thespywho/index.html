@@ -74,6 +74,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offs
 .mini .f2{inset:2px;background:#0b0a08}
 .mini .f3{inset:5px;background:#d6b25e}
 .pn .mini img{left:6px;top:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:cover;clip-path:var(--m)}
+.mini.cue{opacity:0;transform:scale(.94);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.mini.cue.on{opacity:1;transform:none}
 .mini::after{content:'';position:absolute;left:50%;top:-4px;width:8px;height:8px;background:#f3d98f;border:2px solid #060606;transform:translateX(-50%) rotate(45deg)}
 </style>
 <div id="col"><div id="comic"></div></div>
@@ -255,7 +257,7 @@ const noOrph=t=>t.split('\n').map(z=>{z=z.replace(/(\w)-(\w)/g,'$1-\u2060$2');if
  if(n<2)return z;if(n<=3)return z.replace(/ /g,'\u00a0');
  const i=z.lastIndexOf(' ');return z.slice(0,i)+'\u00a0'+z.slice(i+1);}).join('\n');
 const SPLIT={'q09':{yl:.56,yr:.40,A:{src:'09',s:1,ox:0,oy:-.13},B:{src:'10',s:1,ox:0,oy:.24}},'23':{v:1,xt:.70,xb:.30,A:{src:'24',s:1,ox:-.06,oy:0},B:{src:'23',s:1,ox:.24,oy:0}}};
-const MINI={'17':[{src:'m07',x:.045,y:.072,w:.38,ar:1.37}],'14':[{src:'m13',x:.04,y:.10,w:.38,ar:1.407}]};
+const MINI={'12':[{src:'m12',x:.50,y:.575,w:.47,ar:1.778,at:[58.05,63.85]}],'17':[{src:'m07',x:.045,y:.072,w:.38,ar:1.37}],'14':[{src:'m13',x:.04,y:.10,w:.38,ar:1.407}]};
 const CYCLE=['slantR','chevU','slantL','stepD','slantR','chevD','slantL','stepU'];
 const PANELS=[{kind:'cover',seam:'chevD'}];
 S.forEach((s,i)=>PANELS.push({n:i+1,id:s[2],img:s[3]||s[2],TA0:s[0],gap:(s[4]&&s[4].gap)||0,b:s[1],seam:CYCLE[i%CYCLE.length]}));
@@ -292,7 +294,7 @@ PANELS.forEach((p,pi)=>{
   p.b.forEach((a,bi)=>U.push({pi,k:a[0],txt:noOrph(a[1].replace(/'/g,'’')),fx:a[2]/100,fy:a[3]/100,an:a[4],mw:a[5],fs:a[6],dir:a[7],at:p.gap?p.T0+a[8]:A2V(a[8]),o:Object.assign({},a[9]||{},FIX[(+p.id||p.id)+'.'+bi]||{}),on:false,drawn:null}));}
  else{const im=new Image();im.src='p/'+p.img+'.webp';im.alt='';im.decoding='async';if(p.n>2)im.loading='lazy';p.el.appendChild(im);
   p.b.forEach((a,bi)=>U.push({pi,k:a[0],txt:noOrph(a[1].replace(/'/g,'’')),fx:a[2]/100,fy:a[3]/100,an:a[4],mw:a[5],fs:a[6],dir:a[7],at:p.gap?p.T0+a[8]:A2V(a[8]),o:Object.assign({},a[9]||{},FIX[(+p.id||p.id)+'.'+bi]||{}),on:false,drawn:null}));}
- if(MINI[p.img])p.minis=MINI[p.img].map(m=>{const d=document.createElement('div');d.className='mini';d.innerHTML=`<i class="f1"></i><i class="f2"></i><i class="f3"></i><img src="p/${m.src}.webp" alt="" decoding="async" loading="lazy">`;p.el.appendChild(d);return {m,d};});
+ if(MINI[p.img])p.minis=MINI[p.img].map(m=>{const d=document.createElement('div');d.className='mini'+(m.at?' cue':'');d.innerHTML=`<i class="f1"></i><i class="f2"></i><i class="f3"></i><img src="p/${m.src}.webp" alt="" decoding="async" loading="lazy">`;p.el.appendChild(d);return {m,d};});
  comic.appendChild(p.el);
 });
 comic.appendChild(seams);comic.appendChild(let_);
@@ -434,7 +436,7 @@ function layout(){
   u.svg.innerHTML=`<g class="k1">${body}${tail}</g><g class="k2">${body}${tail}</g>`;
  });};
  placeAll(1);
- PANELS.forEach((p,pi)=>{p.F=(p.minis&&p.H>VH)?p.B0:p.B0+p.H/2-VH/2;const e=ext0[pi];
+ PANELS.forEach((p,pi)=>{p.F=(p.minis&&p.minis.some(x=>!x.m.at)&&p.H>VH)?p.B0:p.B0+p.H/2-VH/2;const e=ext0[pi];
   if(!st.bub||!e||p.bxBot-p.bxTop<=VH)return;
   const lo=e.lo-pad0,hi=e.hi+pad0,a=Math.min(p.B0,p.B1-VH),b=Math.max(p.B0,p.B1-VH);
   p.F=Math.max(a,Math.min(b,hi-lo<=VH?Math.max(hi-VH,Math.min(lo,p.F)):lo));});
@@ -565,6 +567,18 @@ function endFrame(){
  if(lmEl._rv!==s){lmEl._rv=s;lmEl.style.setProperty('--rev',s);lmEl.classList.toggle('done',rv>.995);lmEl.closest('.built').classList.toggle('lmdone',rv>.98);}
 }
 
+// ---- Timed insets ----
+const CUES=[];PANELS.forEach(p=>{if(p.minis)p.minis.forEach(x=>{if(x.m.at)CUES.push({p,d:x.d,a0:x.m.at[0],a1:x.m.at[1],on:false});});});
+let cueY=-1,cueStill=0;
+function cues(now){
+ if(!CUES.length)return;
+ if(scrollY!==cueY){cueY=scrollY;cueStill=now;}
+ const cy=scrollY+VH/2,here=PANELS.find(q=>q.T0!=null&&cy>=q.B0&&cy<q.B1);
+ CUES.forEach(c=>{let on=false;
+  if(st.mode==='watch'){on=st.t>=A2V(c.a0)&&st.t<A2V(c.a1);}
+  else if(c.p===here){const a=c.p.CA0-.15+(now-cueStill-260)/1000;on=a>=c.a0&&a<c.a1;}
+  if(on!==c.on){c.on=on;c.d.classList.toggle('on',on);}});
+}
 // ---- Main loop ----
 function show(u,on){if(u.drawn===on)return;u.drawn=on;u.el.classList.toggle('s',on);}
 function frame(now){
@@ -573,6 +587,7 @@ function frame(now){
   else st.t=aud.currentTime;
   scrollTo(0,Math.round(yAt(st.t)));
  }
+ cues(now);
  if(st.mode==='watch')U.forEach(u=>{u.on=st.t>=u.at;});
  else{const y=scrollY;U.forEach(u=>{if(!u.on&&u.y-y<VH*.82)u.on=true;});}
  U.forEach(u=>show(u,u.on));

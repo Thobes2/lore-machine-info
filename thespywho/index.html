@@ -57,7 +57,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offs
 </style>
 <div id="dock"><button id="fab" aria-label="Pause"><svg viewBox="0 0 16 16"></svg></button><div class="sw"><button id="sB" class="armed" aria-pressed="false" aria-label="Sound"><span>Sound</span><i></i></button><button id="cB" aria-pressed="false" aria-label="Dialogue bubbles"><span>Dialogue bubbles</span><i></i></button></div></div>
 <div id="msg" role="status"></div>
-<audio id="aud" src="scene.mp3" preload="auto"></audio>
+<audio id="aud" src="scene_watch.mp3" preload="auto"></audio>
 
 <style>
 #col{position:relative;width:var(--colw);margin:0 auto}
@@ -214,7 +214,7 @@ const S=[
  [34.2,[['s',"♪ ♫ ♪",50.6,14.4,'t',160,16,'bottom-left',35.0]],'02'],
  [38.0,[['s',"Mon Dieu, I thought the war was bad.",70.8,15.2,'t',160,15,'bottom-left',40.4]],'08'],
  [44.0,[['s',"Mesero, if you might...",74,30,'t',160,16,'',44.4]],'09','17'],
- [45.6,[['s',"Desculpe!",51.5,16.7,'t',160,16,'left',0.8],['s',"Sim, diga?",76,42,'t',150,16,'bottom-left',4.4]],'q09','09',{gap:4}],
+ [46.0,[['s',"Desculpe!",51.5,16.7,'t',160,16,'left',0.8],['s',"Sim, diga?",76,42,'t',150,16,'bottom-left',4.4]],'q09','09',{gap:4}],
  [49.9,[['s',"Please, present this\nwith our compliments\nto the singer.",21.4,40.6,'t',190,16,'bottom-left',50.0,{fit:1}],['s',"Com certeza, senhor.",71.7,16.9,'t',160,16,'bottom-left',51.6]],'11'],
  [55.3,[['s',"You're wicked.",73.2,43,'t',160,16,'top-left',64.2]],'12'],
  [65.2,[['s',"Cortesia do cavalheiro.",29.4,31.5,'t',160,16,'bottom-left',68.5],['s',"Um, what gentleman? A cork?",61.3,24.6,'t',180,16,'bottom-left',70.2]],'14'],
@@ -469,35 +469,23 @@ function ui(){
  $('#cB').setAttribute('aria-pressed',st.bub);$('#sB').setAttribute('aria-pressed',st.snd);document.body.classList.toggle('nob',!st.bub);
 }
 function timeAtView(){const cy=scrollY+VH/2,p=PANELS.find(p=>p.T0!=null&&cy>=p.B0&&cy<p.B1);return p?p.T0:0;}
-let pno=null,pianoBuf=null;
-function pianoStart(into){
- pianoStop(.05);if(!AC||!pianoBuf)return;
- const g=st.gapOn,dur=g?g.dur:4,t=AC.currentTime+.02,rest=Math.max(.2,dur-into);
- const src=AC.createBufferSource(),gn=AC.createGain();src.buffer=pianoBuf;src.connect(gn);gn.connect(master);
- const fi=into<.5?.5-into:0;gn.gain.setValueAtTime(fi?0:1,t);if(fi)gn.gain.linearRampToValueAtTime(1,t+fi);
- gn.gain.setValueAtTime(1,t+Math.max(fi,rest-.7));gn.gain.linearRampToValueAtTime(0,t+rest);
- src.start(t,Math.min(into,Math.max(0,pianoBuf.duration-.1)),rest+.05);pno={src,gn};
-}
-function pianoStop(d){if(!pno||!AC)return;const t=AC.currentTime;try{pno.gn.gain.cancelScheduledValues(t);pno.gn.gain.setValueAtTime(pno.gn.gain.value,t);pno.gn.gain.linearRampToValueAtTime(0,t+d);pno.src.stop(t+d+.03);}catch(e){}pno=null;}
+let pianoBuf=null;
 function play(){
  if(st.t>=END+1.3)st.t=0;else if(st.moved)st.t=timeAtView();
  segStop(.3);aud.muted=!st.snd;
  st.moved=false;st.mode='watch';st.playing=true;st.started=true;st.tail=false;st.last=performance.now();say('');
- if(st.t<END){const r=V2A(st.t);st.gapOn=r.g||null;
-  try{if(Math.abs(aud.currentTime-r.a)>.25)aud.currentTime=r.a;}catch(e){}st.lastA=r.a;
-  const pr=aud.play();
-  if(pr&&pr.then)pr.then(()=>{if(st.gapOn)aud.pause();}).catch(()=>{st.playing=false;ui();say('Tap play again to start the sound.');});
-  if(r.g){aud.pause();pianoStart(r.into);}}
+ if(st.t<END){try{if(Math.abs(aud.currentTime-st.t)>.25)aud.currentTime=st.t;}catch(e){}
+  const pr=aud.play();if(pr&&pr.catch)pr.catch(()=>{st.playing=false;ui();say('Tap play again to start the sound.');});}
  else st.tail=true;
  ui();
 }
-function pause(){st.playing=false;aud.pause();pianoStop(.25);ui();}
+function pause(){st.playing=false;aud.pause();ui();}
 function toRead(){if(st.mode==='watch'){pause();st.mode='read';st.moved=true;ui();}}
 fab.onclick=()=>st.playing?pause():play();
 $('#cW').onclick=()=>{st.t=0;st.moved=false;play();};
 $('#cB').onclick=()=>{st.bub=!st.bub;ui();if(PANELS.some(p=>p.bxBot-p.bxTop>VH))layout();};
 aud.addEventListener('ended',()=>{if(st.playing){st.tail=true;st.t=END;st.last=performance.now();}});
-function seekTo(t){st.t=Math.max(0,Math.min(END,t));st.mode='watch';st.moved=false;pianoStop(.1);const r=V2A(st.t);st.gapOn=r.g||null;try{aud.currentTime=r.a;}catch(e){}st.lastA=r.a;if(st.playing){if(r.g){aud.pause();pianoStart(r.into);}else aud.play();}st.last=performance.now();ui();if(!st.playing)scrollTo(0,yAt(st.t));}
+function seekTo(t){st.t=Math.max(0,Math.min(END,t));st.mode='watch';st.moved=false;try{aud.currentTime=st.t;}catch(e){}if(st.playing)aud.play();st.last=performance.now();ui();if(!st.playing)scrollTo(0,yAt(st.t));}
 addEventListener('wheel',toRead,{passive:true});
 addEventListener('touchmove',toRead,{passive:true});
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!e.target.closest('button'))toRead();});
@@ -559,8 +547,7 @@ function unlock(e){
  const tg=e&&e.target&&e.target.closest?e.target:null,isPlay=tg&&tg.closest('#cW,#fab');
  if(!unlocked){unlocked=true;firstTap=performance.now();
   ensureAC();
-  if(AC){if(AC.state==='suspended')AC.resume();try{const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);}catch(e){}}
-  if(AC&&HAS_PIANO)fetch('piano.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(b=>{pianoBuf=b;}).catch(()=>{});}
+  if(AC){if(AC.state==='suspended')AC.resume();try{const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);}catch(e){}}}
  if(isPlay&&!sndSet)sndOn(true);
 }
 addEventListener('click',unlock,true);
@@ -583,11 +570,7 @@ function show(u,on){if(u.drawn===on)return;u.drawn=on;u.el.classList.toggle('s',
 function frame(now){
  if(st.playing){
   if(st.tail){st.t+=(now-st.last)/1000;st.last=now;if(st.t>=END+1.4){st.t=END+1.4;st.playing=false;st.tail=false;ui();}}
-  else if(st.gapOn){st.t+=(now-st.last)/1000;st.last=now;const g=st.gapOn;
-   if(st.t>=g.p.T0+g.dur){st.gapOn=null;try{aud.currentTime=g.at+.02;}catch(e){}st.lastA=g.at+.02;aud.play();}}
-  else{const a=aud.currentTime,g=GAPS.find(g=>(st.lastA??a)<=g.at+1e-3&&a>=g.at);
-   if(g&&a-g.at<1.5){aud.pause();try{aud.currentTime=g.at;}catch(e){}st.gapOn=g;st.t=g.p.T0;st.last=now;st.lastA=g.at+.02;pianoStart(0);}
-   else{st.t=A2V(a);st.lastA=a;}}
+  else st.t=aud.currentTime;
   scrollTo(0,Math.round(yAt(st.t)));
  }
  if(st.mode==='watch')U.forEach(u=>{u.on=st.t>=u.at;});

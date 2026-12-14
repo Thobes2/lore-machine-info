@@ -104,6 +104,8 @@ canvas.fx.smk{mix-blend-mode:normal}
 .arw{position:absolute;left:50%;top:82.2%;transform:translateX(-50%);width:clamp(88px,calc(var(--cw) * .26),132px);height:auto;overflow:visible}
 .arw path{fill:none;stroke:var(--gold2);stroke-width:2.2;stroke-linecap:square;opacity:.15;animation:arw 1.8s ease-in-out infinite}
 .arw path:nth-child(2){animation-delay:.25s}.arw path:nth-child(3){animation-delay:.5s}
+/* phones: the Sound / Dialogue dock sits over the cover's lower third, so the chevrons go */
+@media (max-width:600px),(pointer:coarse) and (max-height:500px){.arw{display:none}}
 @media (max-width:520px){.t0{font-size:max(13px,calc(var(--cw) * .039))}.t1{font-size:calc(var(--cw) * .097)}.go{margin-top:calc(var(--cw) * .04);gap:8px!important}.go>button{width:calc(var(--cw) * .6)}.dk{padding:5px 18px 3px}.dk .big{font-size:15px}.dk .sub{font-size:12px}.scr{gap:1px;font-size:14px}.scr svg{height:10px}}
 @keyframes arw{0%,100%{opacity:.15;transform:translateY(0)}35%{opacity:1;transform:translateY(4px)}}
 .tog{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}

@@ -119,6 +119,8 @@ fm.addEventListener('submit',async e=>{
  try{
   const k=await derive(pw),html=await unseal(k);
   try{ls.set(KEY,btoa(String.fromCharCode(...new Uint8Array(await S.exportKey('raw',k)))))}catch(_){}
+  // one marker request per correct password, so Netlify's own request log can count password entries (search "unlocked")
+  try{fetch('assets/unlocked.txt?t='+Date.now(),{cache:'no-store',keepalive:true}).catch(()=>{});}catch(_){}
   // open the story through a clean page load (the same path a return visit takes) rather than swapping it in place;
   // only if this browser can't remember the key do we fall back to swapping in place
   inp.blur();d.classList.add('out');
